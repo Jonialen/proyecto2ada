@@ -4,6 +4,7 @@
 **Sección:** 10 — Gabriel Brolo  
 **Año:** 2026
 **Video:** https://youtu.be/8q4A6HZlTEQ
+**Repo:** https://github.com/Jonialen/proyecto2ada
 ---
 
 ## 1. Problema elegido: Torres de Hanoi con 4 estacas (Rompecabezas de Reve)
