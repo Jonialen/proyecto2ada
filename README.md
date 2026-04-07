@@ -3,7 +3,7 @@
 **Curso:** Análisis y Diseño de Algoritmos — Universidad del Valle de Guatemala  
 **Sección:** 10 — Gabriel Brolo  
 **Año:** 2026
-
+**Video:** https://youtu.be/8q4A6HZlTEQ
 ---
 
 ## 1. Problema elegido: Torres de Hanoi con 4 estacas (Rompecabezas de Reve)
