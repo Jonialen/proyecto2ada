@@ -231,20 +231,20 @@ $$T_{\text{DaC}}(n) = O(2^n) \quad \blacksquare$$
 
 $$\boxed{T_{\text{DaC}}(n) = \Theta(2^n)}$$
 
-#### Visualización del árbol de recursión
+#### Análisis por árbol de recursión
 
-Para entender intuitivamente por qué la complejidad es exponencial, consideremos el árbol de llamadas para $n = 5$:
+El árbol de recursión es la segunda técnica aplicada para confirmar el resultado. Para cada llamada a `HANOI_DAC(n)`, se generan $n - 1$ llamadas hijas: `HANOI_DAC(1)`, `HANOI_DAC(2)`, ..., `HANOI_DAC(n-1)`. El árbol para $n = 5$ es:
 
 ```
-HANOI_DAC(5)
-├── HANOI_DAC(1)
-├── HANOI_DAC(2)
+HANOI_DAC(5)                                    ← costo local: Θ(4)
+├── HANOI_DAC(1)                                 ← costo local: Θ(0)
+├── HANOI_DAC(2)                                 ← costo local: Θ(1)
 │   └── HANOI_DAC(1)
-├── HANOI_DAC(3)
+├── HANOI_DAC(3)                                 ← costo local: Θ(2)
 │   ├── HANOI_DAC(1)
 │   └── HANOI_DAC(2)
 │       └── HANOI_DAC(1)
-└── HANOI_DAC(4)
+└── HANOI_DAC(4)                                 ← costo local: Θ(3)
     ├── HANOI_DAC(1)
     ├── HANOI_DAC(2)
     │   └── HANOI_DAC(1)
@@ -254,7 +254,25 @@ HANOI_DAC(5)
             └── HANOI_DAC(1)
 ```
 
-Se observa que `HANOI_DAC(1)` se llama 8 veces, `HANOI_DAC(2)` se llama 4 veces, y `HANOI_DAC(3)` se llama 2 veces. En general, `HANOI_DAC(k)` se llama $2^{n-k-1}$ veces para $1 \leq k \leq n - 2$. Esta redundancia masiva es la causa del crecimiento exponencial.
+**Conteo de nodos por nivel:** `HANOI_DAC(k)` aparece exactamente $2^{n-k-1}$ veces en el árbol para $1 \leq k \leq n - 2$, y una vez para $k = n - 1$. Para $n = 5$:
+
+| Llamada | Apariciones | Costo local | Costo total |
+|:---:|:---:|:---:|:---:|
+| `HANOI_DAC(1)` | $2^{5-1-1} = 8$ | $\Theta(0)$ | $0$ |
+| `HANOI_DAC(2)` | $2^{5-2-1} = 4$ | $\Theta(1)$ | $4$ |
+| `HANOI_DAC(3)` | $2^{5-3-1} = 2$ | $\Theta(2)$ | $4$ |
+| `HANOI_DAC(4)` | $1$ | $\Theta(3)$ | $3$ |
+| `HANOI_DAC(5)` | $1$ | $\Theta(4)$ | $4$ |
+
+**Costo total del árbol para $n = 5$:** $0 + 4 + 4 + 3 + 4 = 15$ operaciones de ciclo (más las constantes de las llamadas base).
+
+**Generalización:** el número total de nodos en el árbol de recursión es:
+
+$$\text{nodos}(n) = 1 + \sum_{k=1}^{n-1} \text{nodos}(k)$$
+
+lo que reproduce exactamente la misma recurrencia $T(n) = \sum_{k=1}^{n-1} T(k) + \Theta(n)$. Dado que cada nivel del árbol duplica aproximadamente el número de nodos respecto al nivel anterior, el árbol tiene altura $n$ y el número total de nodos crece como $\Theta(2^n)$.
+
+**Conclusión del árbol:** la redundancia masiva de subproblemas —`HANOI_DAC(1)` se llama $2^{n-2}$ veces, `HANOI_DAC(2)` se llama $2^{n-3}$ veces, etc.— confirma visualmente que $T_{\text{DaC}}(n) = \Theta(2^n)$.
 
 #### Verificación empírica
 
@@ -454,26 +472,35 @@ No se usa recursión, por lo que no hay costo adicional de pila.
 
 ### 4.a Entradas de prueba
 
-Las mediciones empíricas se realizan para los siguientes rangos de entrada:
+Las mediciones empíricas se realizan con las **mismas 30 entradas para ambos algoritmos**:
 
-- **DP Bottom-Up**: $n = 1, 2, 3, \ldots, 35$.
-- **DaC sin memoización**: $n = 1, 2, 3, \ldots, 22$.
+$$n = 1, 2, 3, \ldots, 30$$
 
-La razón por la cual DaC se detiene en $n = 22$ es su complejidad exponencial. Para $n = 22$, el algoritmo DaC realiza $3{,}372{,}989$ operaciones. Para $n = 23$, se esperarían aproximadamente $6{,}746{,}000$, y para $n = 30$ se superarían los $3 \times 10^9$ operaciones, haciendo la ejecución impráctica.
+Esto da exactamente **30 instancias de prueba** por algoritmo, evaluadas bajo las mismas condiciones.
 
-En contraste, el DP para $n = 35$ realiza apenas $1{,}465$ operaciones.
+Para el algoritmo DaC, los valores grandes de $n$ son costosos por su complejidad exponencial $\Theta(2^n)$:
+
+| Rango de $n$ | Operaciones DaC aproximadas | Tiempo aprox. |
+|:---:|:---:|:---:|
+| $n \leq 22$ | $\leq 3{,}372{,}989$ | $< 0.2$ s |
+| $n = 25$ | $\approx 27 \times 10^6$ | $\sim 2$ s |
+| $n = 28$ | $\approx 214 \times 10^6$ | $\sim 15$ s |
+| $n = 30$ | $\approx 856 \times 10^6$ | $\sim 60$ s |
+
+A pesar del costo, se mantienen las 30 entradas para cumplir el requerimiento de usar las mismas entradas para ambos algoritmos, lo cual permite una comparación directa y justa del comportamiento de cada técnica de diseño.
 
 Para garantizar mediciones de tiempo precisas, se usan múltiples repeticiones:
-- $n < 20$: 1,000 repeticiones para DP, 1,000 para DaC (con $n < 12$).
-- $n \geq 20$: 10–100 repeticiones para DP, 1 repetición para DaC.
+- $n < 12$: 1,000 repeticiones para DP y DaC.
+- $12 \leq n < 18$: 10 repeticiones para DaC, 1,000 para DP.
+- $n \geq 18$: 1 repetición para DaC (tiempo suficientemente medible), 100–1,000 para DP.
 
 ### 4.b Descripción de las gráficas
 
 El programa genera 4 gráficas almacenadas en el directorio `plots/`:
 
-1. **`tiempo_ejecucion.png`** — Tiempo de ejecución vs $n$ (escala logarítmica en el eje $y$) para ambos algoritmos. Se observa claramente el crecimiento exponencial del DaC frente al crecimiento cuadrático (casi plano en escala logarítmica) del DP.
+1. **`tiempo_ejecucion.png`** — Tiempo de ejecución vs $n$ (escala logarítmica en el eje $y$) para ambos algoritmos con $n = 1, \ldots, 30$. Se observa claramente el crecimiento exponencial del DaC frente al crecimiento cuadrático (casi plano en escala logarítmica) del DP.
 
-2. **`conteo_operaciones.png`** — Conteo de operaciones básicas vs $n$ (escala logarítmica en $y$). Similar a la gráfica anterior pero midiendo operaciones en lugar de tiempo, lo que elimina variabilidad por factores del sistema.
+2. **`conteo_operaciones.png`** — Conteo de operaciones básicas vs $n$ (escala logarítmica en $y$) para $n = 1, \ldots, 30$. Similar a la gráfica anterior pero midiendo operaciones en lugar de tiempo, lo que elimina variabilidad por factores del sistema.
 
 3. **`validacion_teorica_dp.png`** — Validación del ajuste $\Theta(n^2)$ para el DP. Se grafica el conteo empírico de operaciones junto con la curva $c \cdot n^2$ ajustada por mínimos cuadrados. La coincidencia visual confirma la predicción teórica.
 
@@ -487,7 +514,7 @@ La predicción teórica establece que $T_{\text{DP}}(n) = \Theta(n^2)$. Para val
 
 $$c = \frac{\sum_{i} \text{ops}_i \cdot n_i^2}{\sum_{i} n_i^4} \approx 1.166$$
 
-La tabla siguiente muestra la razón $\text{ops}/n^2$ para valores seleccionados:
+La tabla siguiente muestra la razón $\text{ops}/n^2$ para valores seleccionados (dentro del rango de prueba $n = 1, \ldots, 30$):
 
 | $n$ | Operaciones | $n^2$ | $\text{ops}/n^2$ |
 |:---:|:---:|:---:|:---:|
@@ -497,7 +524,6 @@ La tabla siguiente muestra la razón $\text{ops}/n^2$ para valores seleccionados
 | 20 | 442 | 400 | 1.105 |
 | 25 | 714 | 625 | 1.142 |
 | 30 | 1,055 | 900 | 1.172 |
-| 35 | 1,465 | 1,225 | 1.196 |
 
 La razón $\text{ops}/n^2$ converge a un valor cercano a $1.2$, confirmando el comportamiento cuadrático. La variación leve para $n$ pequeños se debe a los efectos de los términos de orden inferior que son despreciables asintóticamente.
 
@@ -549,7 +575,7 @@ La diferencia entre el speedup en operaciones ($\sim 6{,}200\times$) y en tiempo
 | **Complejidad espacial** | $O(n)$ (pila de recursión) | $O(n)$ (arreglos) |
 | **Tipo de crecimiento** | Exponencial | Polinomial (cuadrático) |
 | **Subproblemas redundantes** | Sí — cada $dp[k]$ se resuelve $\sim 2^{n-k}$ veces | No — cada $dp[k]$ se calcula exactamente una vez |
-| **Factible para $n = 35$** | No (requeriría $\sim 2^{35} \approx 3.4 \times 10^{10}$ operaciones) | Sí (1,465 operaciones) |
+| **Factible para $n = 30$** | Sí, con dificultad ($\sim 856 \times 10^6$ operaciones, ~60 s) | Sí (1,055 operaciones, < 1 ms) |
 | **Factible para $n = 100$** | Absolutamente no | Sí (aprox. 11,700 operaciones) |
 | **Resultado correcto** | Sí | Sí (idéntico) |
 | **Reconstrucción de solución** | No directamente | Sí, mediante tabla $\text{splits}[]$ |

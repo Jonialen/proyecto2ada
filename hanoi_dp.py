@@ -208,15 +208,19 @@ def hanoi_dac_no_memo(n, _counter=None):
 # 4. ANALISIS EMPIRICO
 
 
-def empirical_analysis(max_n_dp=35, max_n_dac=22):
+def empirical_analysis(max_n_dp=30, max_n_dac=30):
     """
     Ejecuta ambos algoritmos (DP y DaC sin memoizacion) para un rango de valores de n,
     midiendo tiempo de ejecucion y conteo de operaciones.
 
+    Ambos algoritmos se evaluan con las MISMAS entradas n = 1, 2, ..., 30.
+    Para n > 22, el DaC se vuelve muy lento (complejidad exponencial Theta(2^n)),
+    pero sigue siendo ejecutable hasta n=30 con tiempo de espera razonable (<5 min).
+    Se usa una sola repeticion para DaC en esos valores.
+
     Parametros:
-        max_n_dp (int): valor maximo de n para el algoritmo DP (default 35)
-        max_n_dac (int): valor maximo de n para DaC sin memo (default 22,
-                         ya que crece exponencialmente y se vuelve muy lento)
+        max_n_dp (int): valor maximo de n para el algoritmo DP (default 30)
+        max_n_dac (int): valor maximo de n para DaC sin memo (default 30)
 
     Retorna:
         data (dict): diccionario con todos los resultados medidos
@@ -259,9 +263,11 @@ def empirical_analysis(max_n_dp=35, max_n_dac=22):
 
     # --- Ejecutar DaC sin memo ---
     print(f"\n[DaC sin memoizacion] Ejecutando para n = 1 a {max_n_dac}...")
-    print("  (Advertencia: crece exponencialmente, puede tardar para n grande)")
+    print("  (Advertencia: crece exponencialmente, puede tardar para n > 22)")
     for n in range(1, max_n_dac + 1):
-        reps = 1000 if n < 12 else 10 if n < 18 else 1
+        reps = (
+            1000 if n < 12 else 10 if n < 18 else 1
+        )  # 1 rep para n >= 18 por costo exponencial
         start = time.perf_counter()
         for _ in range(reps):
             dac_val, dac_ops = hanoi_dac_no_memo(n)
@@ -284,9 +290,7 @@ def empirical_analysis(max_n_dp=35, max_n_dac=22):
 # 5. GENERACION DE GRAFICAS
 
 
-def plot_results(
-    data, output_dir="plots"
-):
+def plot_results(data, output_dir="plots"):
     """
     Genera graficas de comparacion entre DP y DaC.
 
@@ -561,7 +565,7 @@ if __name__ == "__main__":
 
     # --- Analisis empirico completo ---
     print()
-    data = empirical_analysis(max_n_dp=35, max_n_dac=30)
+    data = empirical_analysis(max_n_dp=30, max_n_dac=30)
 
     # --- Tabla resumen ---
     print_summary_table(data)

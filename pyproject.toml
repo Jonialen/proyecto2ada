@@ -1,0 +1,8 @@
+[project]
+name = "hanoi-frame-stewart"
+version = "0.1.0"
+description = "Torres de Hanoi con 4 estacas — DaC vs Programación Dinámica (ADA Proyecto 2, UVG 2026)"
+requires-python = ">=3.11"
+dependencies = [
+    "matplotlib>=3.8",
+]

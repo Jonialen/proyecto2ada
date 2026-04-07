@@ -1,1 +1,16 @@
 instrucciones.md
+
+# Entornos virtuales
+.venv/
+venv/
+
+# uv
+.uv/
+uv.lock
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.ruff_cache/
+
