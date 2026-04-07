@@ -285,7 +285,7 @@ def empirical_analysis(max_n_dp=35, max_n_dac=22):
 
 
 def plot_results(
-    data, output_dir="/home/jonialen/Documents/UVG/s7/analisis/proyecto2/plots"
+    data, output_dir="plots"
 ):
     """
     Genera graficas de comparacion entre DP y DaC.
@@ -561,7 +561,7 @@ if __name__ == "__main__":
 
     # --- Analisis empirico completo ---
     print()
-    data = empirical_analysis(max_n_dp=35, max_n_dac=22)
+    data = empirical_analysis(max_n_dp=35, max_n_dac=30)
 
     # --- Tabla resumen ---
     print_summary_table(data)
